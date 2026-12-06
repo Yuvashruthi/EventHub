@@ -5,6 +5,11 @@ EventHub is a full-stack web application where **event organizers** publish Inst
 college events – hackathons, symposiums, workshops, seminars, cultural programs and sports tournaments – in one place.
 
 > Built with **Flask + SQLite + Bootstrap 5** as a third-year B.Tech Artificial Intelligence & Data Science project.
+## Screenshots
+
+![Feed](Screenshots/feed.png)
+![Event details](Screenshots/event.png)
+![Organizer dashboard](Screenshots/dashboard.png)
 
 ## ✨ Features
 
