@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="auth-card card-eh">
+    <h1>Create your account</h1>
+    <p class="text-muted">Join EventHub to discover or publish campus events.</p>
+    <form method="post" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% set role = form.role or request.args.get('role', 'student') %}
+      <div class="role-switch mb-3" role="radiogroup" aria-label="Account type">
+        <input type="radio" class="btn-check" name="role" id="r-student" value="student" {{ 'checked' if role != 'organizer' }}>
+        <label class="role-opt" for="r-student"><i class="bi bi-mortarboard"></i><b>Student</b><small>Discover &amp; save events</small></label>
+        <input type="radio" class="btn-check" name="role" id="r-org" value="organizer" {{ 'checked' if role == 'organizer' }}>
+        <label class="role-opt" for="r-org"><i class="bi bi-megaphone"></i><b>Organizer</b><small>Publish &amp; manage events</small></label>
+      </div>
+      <div class="mb-3"><label class="form-label" for="name">Full name</label>
+        <input class="form-control" id="name" name="name" value="{{ form.name }}" required minlength="2" maxlength="80" autocomplete="name"></div>
+      <div class="mb-3"><label class="form-label" for="email">Email</label>
+        <input class="form-control" id="email" type="email" name="email" value="{{ form.email }}" required maxlength="120" autocomplete="email"></div>
+      <div class="mb-3"><label class="form-label" for="college">College / Organization <span class="text-muted">(optional)</span></label>
+        <input class="form-control" id="college" name="college" value="{{ form.college }}" maxlength="120"></div>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6"><label class="form-label" for="password">Password</label>
+          <input class="form-control" id="password" type="password" name="password" required minlength="8" autocomplete="new-password"></div>
+        <div class="col-sm-6"><label class="form-label" for="confirm">Confirm password</label>
+          <input class="form-control" id="confirm" type="password" name="confirm" required minlength="8" autocomplete="new-password"></div>
+      </div>
+      <div class="form-text mb-3">At least 8 characters, including a letter and a number.</div>
+      <button class="btn btn-eh w-100 btn-lg" type="submit">Create account</button>
+    </form>
+    <p class="text-center mt-3 mb-0">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

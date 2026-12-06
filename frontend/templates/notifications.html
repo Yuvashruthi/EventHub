@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 760px;">
+  <div class="page-head d-flex justify-content-between align-items-center">
+    <div><h1>Notifications</h1><p>New events, reminders and updates.</p></div>
+    {% if unread_count %}
+    <form method="post" action="{{ url_for('notifications_read_all') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-eh btn-sm" type="submit"><i class="bi bi-check2-all"></i> Mark all read</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if items %}
+  <div class="card-eh p-0 overflow-hidden">
+    {% for n in items %}
+    <a class="notif-item {{ '' if n.is_read else 'unread' }}" href="{{ url_for('notification_open', nid=n.id) }}">
+      <span class="notif-icon nt-{{ n.type }}"><i class="bi {{ 'bi-megaphone' if n.type == 'new_event' else ('bi-alarm' if n.type == 'reminder' else 'bi-info-circle') }}"></i></span>
+      <span class="flex-grow-1"><span class="d-block">{{ n.message }}</span><small class="text-muted">{{ n.created_at|timeago }}</small></span>
+      {% if not n.is_read %}<span class="unread-dot" aria-label="Unread"></span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+    {{ m.empty_state('You\'re all caught up', 'Notifications about new events and your saved events will appear here.', 'Explore events', url_for('explore')) }}
+  {% endif %}
+</div>
+{% endblock %}

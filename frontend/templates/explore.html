@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Explore events{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-head">
+    <h1>Explore events</h1>
+    <p>{{ total }} event{{ '' if total == 1 else 's' }} found</p>
+  </div>
+  {{ m.category_nav(categories, f, 'explore') }}
+  {{ m.filter_bar(f, locations, categories, url_for('explore')) }}
+  {% if events %}
+    <div class="row g-4">{% for e in events %}<div class="col-12 col-sm-6 col-lg-4">{{ m.grid_card(e) }}</div>{% endfor %}</div>
+    {{ m.pagination('explore', page, pages, base_args) }}
+  {% else %}
+    {{ m.empty_state('No events match your search', 'Try different keywords or clear the filters.', 'Clear filters', url_for('explore')) }}
+  {% endif %}
+</div>
+{% endblock %}

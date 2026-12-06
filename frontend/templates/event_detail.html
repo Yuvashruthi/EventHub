@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('explore', category=event.category_slug) }}">{{ event.category_name }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ event.title|truncate(40) }}</li>
+  </ol></nav>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="detail-poster card-eh">{{ m.poster(event) }}</div>
+      {% if is_owner %}
+      <div class="card-eh side-card mt-3">
+        <h2 class="side-title"><i class="bi bi-graph-up"></i> Your event stats</h2>
+        <div class="row text-center g-2">
+          <div class="col-4"><b class="fs-4">{{ event.like_count }}</b><br><small class="text-muted">Likes</small></div>
+          <div class="col-4"><b class="fs-4">{{ event.views }}</b><br><small class="text-muted">Views</small></div>
+          <div class="col-4"><b class="fs-4">{{ event.save_count }}</b><br><small class="text-muted">Saves</small></div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <a class="btn btn-eh flex-fill" href="{{ url_for('event_edit', event_id=event.id) }}"><i class="bi bi-pencil"></i> Edit</a>
+          <form method="post" action="{{ url_for('event_delete', event_id=event.id) }}" class="flex-fill" data-confirm="Delete this event permanently?">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-trash"></i> Delete</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card-eh detail-card">
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+          <span class="cat-chip cat-{{ event.category_slug }}"><i class="bi {{ event.category_icon }}"></i> {{ event.category_name }}</span>
+          {{ m.status_badge(event.status) }}
+          <span class="mode-badge"><i class="bi {{ 'bi-globe2' if event.mode == 'online' else 'bi-geo-alt' }}"></i> {{ event.mode|capitalize }}</span>
+        </div>
+        <h1 class="detail-title">{{ event.title }}</h1>
+        <div class="organizer-row">
+          <div class="avatar">{{ event.organizer_name|initials }}</div>
+          <div class="lh-sm"><small class="text-muted">Organized by</small><br><b>{{ event.organizer_name }}</b>{% if event.organizer_college %} · <span class="text-muted">{{ event.organizer_college }}</span>{% endif %}</div>
+        </div>
+
+        <ul class="info-grid">
+          <li><i class="bi bi-calendar3"></i><div><small>Date &amp; time</small><b>{{ event.event_date|nice_date }}</b><span>{{ event.event_time|nice_time }}</span></div></li>
+          <li><i class="bi bi-geo-alt"></i><div><small>Venue</small><b>{% if event.mode == 'online' %}Online event{% else %}{{ event.venue }}{% endif %}</b><span>{{ event.location }}</span></div></li>
+          {% if event.mode != 'offline' %}
+          <li><i class="bi bi-camera-video"></i><div><small>Meeting link</small>
+            {% if current_user %}<b><a href="{{ event.meeting_link }}" target="_blank" rel="noopener noreferrer">Join online</a></b>
+            {% else %}<span><a href="{{ url_for('login', next=request.path) }}">Log in</a> to view the link</span>{% endif %}</div></li>
+          {% endif %}
+          <li><i class="bi bi-people"></i><div><small>Eligibility</small><b>{{ event.eligibility or 'Open to all students' }}</b></div></li>
+          <li><i class="bi bi-hourglass-split"></i><div><small>Registration deadline</small>
+            {% if event.registration_deadline %}<b>{{ event.registration_deadline|nice_date }}</b>{% if deadline_passed %}<span class="text-danger">Closed</span>{% endif %}
+            {% else %}<b>Not specified</b>{% endif %}</div></li>
+        </ul>
+
+        {{ m.actions(event) }}
+
+        <div class="mt-3">
+          {% if event.status == 'completed' %}
+            <button class="btn btn-secondary btn-lg" disabled>This event has ended</button>
+          {% elif event.registration_link and not deadline_passed %}
+            <a class="btn btn-eh btn-lg" href="{{ event.registration_link }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-pencil-square"></i> Register now</a>
+          {% elif deadline_passed %}
+            <button class="btn btn-secondary btn-lg" disabled>Registration closed</button>
+          {% else %}
+            <button class="btn btn-secondary btn-lg" disabled>No registration link provided</button>
+          {% endif %}
+        </div>
+
+        <h2 class="detail-h">About this event</h2>
+        <div class="detail-desc">{{ event.description }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% if related %}
+  <section class="mt-5">
+    <div class="section-head"><h2>More in {{ event.category_name }}</h2></div>
+    <div class="row g-4">{% for e in related %}<div class="col-12 col-md-6 col-lg-4">{{ m.grid_card(e) }}</div>{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

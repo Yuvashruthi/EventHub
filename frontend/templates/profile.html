@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 920px;">
+  <div class="card-eh profile-head">
+    <div class="avatar avatar-lg">{{ current_user.name|initials }}</div>
+    <div class="flex-grow-1">
+      <h1 class="mb-0">{{ current_user.name }}</h1>
+      <div class="text-muted">{{ current_user.email }} · <span class="role-badge">{{ current_user.role|capitalize }}</span></div>
+      <div class="text-muted small">Member since {{ current_user.created_at[:10]|nice_date }}</div>
+    </div>
+    <div class="profile-stats">
+      {% if current_user.role == 'organizer' %}
+        <div><b>{{ stats.events }}</b><span>Events</span></div>
+      {% else %}
+        <div><b>{{ stats.saved }}</b><span>Saved</span></div><div><b>{{ stats.liked }}</b><span>Liked</span></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      <form method="post" class="card-eh form-card">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <h2 class="side-title mb-3">Edit profile</h2>
+        <div class="mb-3"><label class="form-label" for="name">Full name</label>
+          <input class="form-control" id="name" name="name" value="{{ current_user.name }}" required minlength="2" maxlength="80"></div>
+        <div class="mb-3"><label class="form-label" for="college">College / Organization</label>
+          <input class="form-control" id="college" name="college" value="{{ current_user.college or '' }}" maxlength="120"></div>
+        <div class="mb-3"><label class="form-label" for="bio">Bio</label>
+          <textarea class="form-control" id="bio" name="bio" rows="3" maxlength="500">{{ current_user.bio or '' }}</textarea></div>
+        {% if current_user.role == 'student' %}
+        <div class="mb-3"><label class="form-label" for="interests">Interests</label>
+          <input class="form-control" id="interests" name="interests" value="{{ current_user.interests or '' }}" maxlength="200" placeholder="e.g. AI, hackathons, robotics, music">
+          <div class="form-text">Used to personalize your “Recommended for you” events.</div></div>
+        {% endif %}
+        <button class="btn btn-eh" type="submit">Save profile</button>
+      </form>
+    </div>
+    <div class="col-lg-5">
+      <form method="post" action="{{ url_for('change_password') }}" class="card-eh form-card">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <h2 class="side-title mb-3">Change password</h2>
+        <div class="mb-3"><label class="form-label" for="current">Current password</label>
+          <input class="form-control" type="password" id="current" name="current" required autocomplete="current-password"></div>
+        <div class="mb-3"><label class="form-label" for="new">New password</label>
+          <input class="form-control" type="password" id="new" name="new" required minlength="8" autocomplete="new-password"></div>
+        <div class="mb-3"><label class="form-label" for="confirm">Confirm new password</label>
+          <input class="form-control" type="password" id="confirm" name="confirm" required minlength="8" autocomplete="new-password"></div>
+        <button class="btn btn-outline-eh" type="submit">Update password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

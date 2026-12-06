@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Discover college events{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="hero-tag"><i class="bi bi-stars"></i> One place for every campus event</span>
+        <h1 class="hero-title">Discover hackathons, symposiums &amp; fests — <span class="grad-text">all in one feed.</span></h1>
+        <p class="hero-sub">EventHub connects students with college events and helps organizers reach a bigger audience. Browse posters, like and save events, and never miss a deadline.</p>
+        <form class="hero-search" action="{{ url_for('explore') }}" method="get">
+          <i class="bi bi-search"></i>
+          <input type="search" name="q" placeholder="Try “hackathon”, “AI workshop”, “cultural fest”…" aria-label="Search events" maxlength="100">
+          <button class="btn btn-eh" type="submit">Search</button>
+        </form>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if current_user %}
+            <a class="btn btn-eh btn-lg" href="{{ url_for('dashboard') }}">Go to my dashboard</a>
+          {% else %}
+            <a class="btn btn-eh btn-lg" href="{{ url_for('register') }}">Get started free</a>
+            <a class="btn btn-outline-eh btn-lg" href="{{ url_for('explore') }}">Explore events</a>
+          {% endif %}
+        </div>
+        <div class="hero-stats">
+          <div><b>{{ stats.events }}</b><span>Events</span></div>
+          <div><b>{{ stats.organizers }}</b><span>Organizers</span></div>
+          <div><b>{{ stats.students }}</b><span>Students</span></div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="hero-visual">
+          {% for e in events[:3] %}
+          <a class="hero-mini hm-{{ loop.index }}" href="{{ url_for('event_detail', event_id=e.id) }}">
+            {{ m.poster(e) }}
+            <div class="hero-mini-body"><b>{{ e.title|truncate(34) }}</b><small>{{ e.event_date|short_date }} · {{ e.category_name }}</small></div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head"><h2>Browse by category</h2><a href="{{ url_for('explore') }}">See all <i class="bi bi-arrow-right"></i></a></div>
+  <div class="row g-3">
+    {% for c in categories %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <a class="cat-tile cat-{{ c.slug }}" href="{{ url_for('explore', category=c.slug) }}"><i class="bi {{ c.icon }}"></i><span>{{ c.name }}</span></a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head"><h2>Upcoming events</h2><a href="{{ url_for('explore') }}">View more <i class="bi bi-arrow-right"></i></a></div>
+  {% if events %}
+  <div class="row g-4">{% for e in events %}<div class="col-12 col-sm-6 col-lg-4">{{ m.grid_card(e) }}</div>{% endfor %}</div>
+  {% else %}
+  {{ m.empty_state('No events yet', 'Be the first to publish an event on EventHub.') }}
+  {% endif %}
+</section>
+
+<section class="container section">
+  <div class="section-head"><h2>How it works</h2></div>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="step-card card-eh"><span class="step-no">1</span><h3>Create an account</h3><p>Sign up as a student to discover events, or as an organizer to publish them.</p></div></div>
+    <div class="col-md-4"><div class="step-card card-eh"><span class="step-no">2</span><h3>Discover &amp; interact</h3><p>Scroll the Instagram-style feed, search, filter by category, date and location, like and save.</p></div></div>
+    <div class="col-md-4"><div class="step-card card-eh"><span class="step-no">3</span><h3>Register &amp; get reminded</h3><p>Open the registration link and receive notifications for new and upcoming saved events.</p></div></div>
+  </div>
+</section>
+
+{% if not current_user %}
+<section class="container section">
+  <div class="cta-band">
+    <div><h2>Organizing an event?</h2><p>Publish your poster, details and registration link in minutes and track likes and views.</p></div>
+    <a class="btn btn-light btn-lg" href="{{ url_for('register', role='organizer') }}">Become an organizer</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

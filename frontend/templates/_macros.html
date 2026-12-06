@@ -1,0 +1,162 @@
+{% macro poster(e, cls='') -%}
+  {%- if e.poster -%}
+  <img src="{{ url_for('static', filename='uploads/' ~ e.poster) }}" alt="Poster of {{ e.title }}" class="poster-img {{ cls }}" loading="lazy">
+  {%- else -%}
+  <div class="poster-placeholder cat-{{ e.category_slug }} {{ cls }}"><i class="bi {{ e.category_icon or 'bi-calendar-event' }}"></i><strong>{{ e.title }}</strong><span>{{ e.category_name }}</span></div>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro status_badge(s) -%}
+<span class="status-badge status-{{ s }}">{% if s == 'ongoing' %}<span class="dot"></span>{% endif %}{{ s|capitalize }}</span>
+{%- endmacro %}
+
+{% macro where(e) -%}
+{%- if e.mode == 'online' %}Online{% elif e.mode == 'hybrid' %}{{ e.venue }}, {{ e.location }} + Online{% else %}{{ e.venue }}, {{ e.location }}{% endif -%}
+{%- endmacro %}
+
+{% macro actions(e) %}
+<div class="event-actions">
+  <button type="button" class="btn-icon like-btn {{ 'active' if e.liked }}" data-url="{{ url_for('toggle_like', event_id=e.id) }}" aria-label="Like event" title="Like">
+    <i class="bi {{ 'bi-heart-fill' if e.liked else 'bi-heart' }}"></i> <span class="count">{{ e.like_count }}</span>
+  </button>
+  <button type="button" class="btn-icon save-btn {{ 'active' if e.saved }}" data-url="{{ url_for('toggle_save', event_id=e.id) }}" aria-label="Save event" title="Save">
+    <i class="bi {{ 'bi-bookmark-fill' if e.saved else 'bi-bookmark' }}"></i> <span class="label d-none d-sm-inline">{{ 'Saved' if e.saved else 'Save' }}</span>
+  </button>
+  <button type="button" class="btn-icon share-btn" data-url="{{ url_for('event_detail', event_id=e.id, _external=True) }}" data-title="{{ e.title }}" aria-label="Share event" title="Share">
+    <i class="bi bi-send"></i> <span class="label d-none d-sm-inline">Share</span>
+  </button>
+  <span class="ms-auto views"><i class="bi bi-eye"></i> {{ e.views }}</span>
+</div>
+{% endmacro %}
+
+{% macro feed_card(e) %}
+<article class="feed-card card-eh">
+  <header class="feed-head">
+    <div class="avatar">{{ e.organizer_name|initials }}</div>
+    <div class="flex-grow-1 lh-sm">
+      <div class="fw-semibold">{{ e.organizer_name }}</div>
+      <small class="text-muted">{{ e.organizer_college or 'Event organizer' }} · {{ e.created_at|timeago }}</small>
+    </div>
+    {{ status_badge(e.status) }}
+  </header>
+  <a href="{{ url_for('event_detail', event_id=e.id) }}" class="feed-poster" aria-label="Open {{ e.title }}">{{ poster(e) }}</a>
+  {{ actions(e) }}
+  <div class="feed-body">
+    <span class="cat-chip cat-{{ e.category_slug }}"><i class="bi {{ e.category_icon }}"></i> {{ e.category_name }}</span>
+    <h2 class="feed-title"><a href="{{ url_for('event_detail', event_id=e.id) }}">{{ e.title }}</a></h2>
+    <p class="feed-desc">{{ e.description|truncate(170) }}</p>
+    <ul class="meta-list">
+      <li><i class="bi bi-calendar3"></i> {{ e.event_date|nice_date }} · {{ e.event_time|nice_time }}</li>
+      <li><i class="bi bi-geo-alt"></i> {{ where(e) }}</li>
+    </ul>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a class="btn btn-eh btn-sm" href="{{ url_for('event_detail', event_id=e.id) }}">View details</a>
+      {% if e.registration_link and e.status != 'completed' %}
+      <a class="btn btn-outline-eh btn-sm" href="{{ e.registration_link }}" target="_blank" rel="noopener noreferrer">Register <i class="bi bi-box-arrow-up-right"></i></a>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro grid_card(e) %}
+<article class="grid-card card-eh h-100">
+  <a href="{{ url_for('event_detail', event_id=e.id) }}" class="grid-poster" aria-label="Open {{ e.title }}">
+    {{ poster(e) }}
+    <span class="grid-status">{{ status_badge(e.status) }}</span>
+    <span class="grid-date"><b>{{ e.event_date|short_date }}</b></span>
+  </a>
+  <div class="grid-body">
+    <span class="cat-chip cat-{{ e.category_slug }}"><i class="bi {{ e.category_icon }}"></i> {{ e.category_name }}</span>
+    <h3 class="grid-title"><a href="{{ url_for('event_detail', event_id=e.id) }}">{{ e.title }}</a></h3>
+    <ul class="meta-list">
+      <li><i class="bi bi-clock"></i> {{ e.event_date|nice_date }}, {{ e.event_time|nice_time }}</li>
+      <li><i class="bi bi-geo-alt"></i> {{ where(e) }}</li>
+      <li><i class="bi bi-person"></i> {{ e.organizer_name }}</li>
+    </ul>
+  </div>
+  {{ actions(e) }}
+</article>
+{% endmacro %}
+
+{% macro category_nav(categories, f, endpoint) %}
+<div class="cat-scroll" role="navigation" aria-label="Event categories">
+  <a class="cat-pill {{ 'active' if not f.category }}" href="{{ url_for(endpoint, sort=f.sort) }}"><i class="bi bi-grid-3x3-gap"></i> All</a>
+  {% for c in categories %}
+  <a class="cat-pill {{ 'active' if f.category == c.slug }}" href="{{ url_for(endpoint, category=c.slug, sort=f.sort) }}"><i class="bi {{ c.icon }}"></i> {{ c.name }}</a>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro filter_bar(f, locations, categories, action) %}
+<form method="get" action="{{ action }}" class="filter-bar card-eh">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-lg-3">
+      <label class="form-label" for="f-q">Search</label>
+      <input id="f-q" class="form-control" type="search" name="q" value="{{ f.q }}" placeholder="Name or keyword" maxlength="100">
+    </div>
+    <div class="col-6 col-lg-2">
+      <label class="form-label" for="f-cat">Category</label>
+      <select id="f-cat" class="form-select" name="category">
+        <option value="">All</option>
+        {% for c in categories %}<option value="{{ c.slug }}" {{ 'selected' if f.category == c.slug }}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-lg-2">
+      <label class="form-label" for="f-loc">Location</label>
+      <select id="f-loc" class="form-select" name="location">
+        <option value="">Anywhere</option>
+        {% for l in locations %}<option value="{{ l }}" {{ 'selected' if f.location == l }}>{{ l }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-lg-2">
+      <label class="form-label" for="f-from">From date</label>
+      <input id="f-from" class="form-control" type="date" name="date_from" value="{{ f.date_from }}">
+    </div>
+    <div class="col-6 col-lg-2">
+      <label class="form-label" for="f-to">To date</label>
+      <input id="f-to" class="form-control" type="date" name="date_to" value="{{ f.date_to }}">
+    </div>
+    <div class="col-6 col-lg-1">
+      <label class="form-label" for="f-sort">Sort</label>
+      <select id="f-sort" class="form-select" name="sort">
+        <option value="newest" {{ 'selected' if f.sort == 'newest' }}>Newest</option>
+        <option value="upcoming" {{ 'selected' if f.sort == 'upcoming' }}>Upcoming</option>
+      </select>
+    </div>
+    <div class="col-6 col-lg-12 d-flex gap-2 justify-content-lg-end">
+      <select class="form-select w-auto" name="status" aria-label="Status">
+        <option value="">Any status</option>
+        <option value="upcoming" {{ 'selected' if f.status == 'upcoming' }}>Upcoming</option>
+        <option value="ongoing" {{ 'selected' if f.status == 'ongoing' }}>Ongoing</option>
+        <option value="completed" {{ 'selected' if f.status == 'completed' }}>Completed</option>
+      </select>
+      <button class="btn btn-eh" type="submit"><i class="bi bi-funnel"></i> Apply</button>
+      <a class="btn btn-light border" href="{{ action }}">Clear</a>
+    </div>
+  </div>
+</form>
+{% endmacro %}
+
+{% macro pagination(endpoint, page, pages, base_args) %}
+{% if pages > 1 %}
+<nav class="mt-4" aria-label="Pagination">
+  <ul class="pagination justify-content-center eh-pagination">
+    <li class="page-item {{ 'disabled' if page <= 1 }}"><a class="page-link" href="{{ url_for(endpoint, page=page-1, **base_args) }}">&laquo; Prev</a></li>
+    {% for p in range(1, pages + 1) %}
+    <li class="page-item {{ 'active' if p == page }}"><a class="page-link" href="{{ url_for(endpoint, page=p, **base_args) }}">{{ p }}</a></li>
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if page >= pages }}"><a class="page-link" href="{{ url_for(endpoint, page=page+1, **base_args) }}">Next &raquo;</a></li>
+  </ul>
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro empty_state(title, text, link_text='Browse all events', link='') %}
+<div class="empty-state card-eh">
+  <i class="bi bi-calendar-x"></i>
+  <h3>{{ title }}</h3>
+  <p>{{ text }}</p>
+  {% if link %}<a class="btn btn-eh" href="{{ link }}">{{ link_text }}</a>{% endif %}
+</div>
+{% endmacro %}

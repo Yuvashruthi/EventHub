@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Saved events{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-head"><h1><i class="bi bi-bookmark-heart-fill text-eh"></i> Saved events</h1><p>{{ total }} saved event{{ '' if total == 1 else 's' }}</p></div>
+  {% if events %}
+    <div class="row g-4">{% for e in events %}<div class="col-12 col-sm-6 col-lg-4">{{ m.grid_card(e) }}</div>{% endfor %}</div>
+    {{ m.pagination('saved', page, pages, base_args) }}
+  {% else %}
+    {{ m.empty_state('Nothing saved yet', 'Tap the bookmark icon on any event to keep it here. We\'ll remind you before it starts.', 'Explore events', url_for('explore')) }}
+  {% endif %}
+</div>
+{% endblock %}

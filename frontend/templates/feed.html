@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Your feed{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {{ m.category_nav(categories, f, 'feed') }}
+  <div class="row g-4 mt-1">
+    <div class="col-lg-8">
+      <div class="welcome-card card-eh mb-4">
+        <div>
+          <h1>{% if current_user %}Hi {{ current_user.name.split()[0] }} 👋{% else %}Event feed{% endif %}</h1>
+          <p class="mb-0">{{ total }} event{{ '' if total == 1 else 's' }} {{ 'match your filters' if f.q or f.category or f.location or f.date_from or f.date_to or f.status else 'to explore' }}.</p>
+        </div>
+        <button class="btn btn-light btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#feedFilters"><i class="bi bi-sliders"></i> Filters</button>
+      </div>
+      <div class="collapse {{ 'show' if f.q or f.location or f.date_from or f.date_to or f.status }} mb-4" id="feedFilters">
+        {{ m.filter_bar(f, locations, categories, url_for('feed')) }}
+      </div>
+      {% if events %}
+        <div class="feed-list">{% for e in events %}{{ m.feed_card(e) }}{% endfor %}</div>
+        {{ m.pagination('feed', page, pages, base_args) }}
+      {% else %}
+        {{ m.empty_state('No events found', 'Try changing your search or filters.', 'Clear filters', url_for('feed')) }}
+      {% endif %}
+    </div>
+    <aside class="col-lg-4">
+      <div class="side-sticky">
+        {% if current_user and current_user.role == 'student' %}
+        <div class="card-eh side-card">
+          <h2 class="side-title"><i class="bi bi-magic"></i> Recommended for you</h2>
+          {% if recs %}
+            {% for r in recs %}
+            <a class="rec-item" href="{{ url_for('event_detail', event_id=r.id) }}">
+              <span class="rec-thumb cat-{{ r.category_slug }}"><i class="bi {{ r.category_icon }}"></i></span>
+              <span class="lh-sm"><b>{{ r.title|truncate(40) }}</b><br><small class="text-muted">{{ r.event_date|short_date }} · {{ r.category_name }}</small></span>
+            </a>
+            {% endfor %}
+            <small class="text-muted d-block mt-2">Based on your interests, likes and saves.</small>
+          {% else %}
+            <p class="small text-muted mb-0">Add interests in your <a href="{{ url_for('profile') }}">profile</a> and like or save events to get personalized picks.</p>
+          {% endif %}
+        </div>
+        {% elif not current_user %}
+        <div class="card-eh side-card text-center">
+          <h2 class="side-title justify-content-center">Join EventHub</h2>
+          <p class="small text-muted">Sign up to like, save and get reminders.</p>
+          <a class="btn btn-eh w-100" href="{{ url_for('register') }}">Create account</a>
+        </div>
+        {% endif %}
+        <div class="card-eh side-card">
+          <h2 class="side-title"><i class="bi bi-grid"></i> Categories</h2>
+          <div class="d-flex flex-wrap gap-2">
+            {% for c in categories %}<a class="cat-chip cat-{{ c.slug }}" href="{{ url_for('feed', category=c.slug) }}"><i class="bi {{ c.icon }}"></i> {{ c.name }}</a>{% endfor %}
+          </div>
+        </div>
+        <div class="card-eh side-card">
+          <h2 class="side-title"><i class="bi bi-lightning-charge"></i> Quick links</h2>
+          <a class="side-link" href="{{ url_for('explore') }}"><i class="bi bi-compass"></i> Explore all events</a>
+          <a class="side-link" href="{{ url_for('saved') }}"><i class="bi bi-bookmark-heart"></i> Saved events</a>
+          <a class="side-link" href="{{ url_for('notifications') }}"><i class="bi bi-bell"></i> Notifications</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

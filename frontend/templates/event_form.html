@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit event' if editing else 'Create event' }}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 920px;">
+  <div class="page-head"><h1>{{ 'Edit event' if editing else 'Create event announcement' }}</h1>
+    <p>Fill in the details students need. Fields marked * are required.</p></div>
+  <form method="post" enctype="multipart/form-data" class="card-eh form-card" id="eventForm">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label" for="title">Event title *</label>
+        <input class="form-control" id="title" name="title" value="{{ event.title or '' }}" required minlength="3" maxlength="120" placeholder="e.g. CodeSprint 24h Hackathon">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="category_id">Category *</label>
+        <select class="form-select" id="category_id" name="category_id" required>
+          <option value="">Choose category…</option>
+          {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if (event.category_id|string) == (c.id|string) }}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="status">Status</label>
+        <select class="form-select" id="status" name="status">
+          {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if event.status == s }}>{{ s|capitalize }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="description">Description *</label>
+        <textarea class="form-control" id="description" name="description" rows="6" required minlength="10" maxlength="5000" placeholder="What is the event about? Agenda, prizes, speakers, rules…">{{ event.description or '' }}</textarea>
+      </div>
+      <div class="col-md-4"><label class="form-label" for="event_date">Event date *</label>
+        <input class="form-control" type="date" id="event_date" name="event_date" value="{{ event.event_date or '' }}" required></div>
+      <div class="col-md-4"><label class="form-label" for="event_time">Start time *</label>
+        <input class="form-control" type="time" id="event_time" name="event_time" value="{{ event.event_time or '' }}" required></div>
+      <div class="col-md-4"><label class="form-label" for="mode">Mode *</label>
+        <select class="form-select" id="mode" name="mode">
+          {% for md in modes %}<option value="{{ md }}" {{ 'selected' if event.mode == md }}>{{ md|capitalize }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-6" id="venueGroup"><label class="form-label" for="venue">Venue *</label>
+        <input class="form-control" id="venue" name="venue" value="{{ event.venue or '' }}" maxlength="150" placeholder="e.g. Main Auditorium, Block A"></div>
+      <div class="col-md-6"><label class="form-label" for="location">Location (city) *</label>
+        <input class="form-control" id="location" name="location" value="{{ event.location or '' }}" maxlength="80" placeholder="e.g. Chennai (or Online)"></div>
+      <div class="col-12" id="linkGroup"><label class="form-label" for="meeting_link">Online meeting link *</label>
+        <input class="form-control" type="url" id="meeting_link" name="meeting_link" value="{{ event.meeting_link or '' }}" placeholder="https://meet.google.com/…"></div>
+      <div class="col-12"><label class="form-label" for="eligibility">Eligibility</label>
+        <input class="form-control" id="eligibility" name="eligibility" value="{{ event.eligibility or '' }}" maxlength="300" placeholder="e.g. Open to all UG/PG students; teams of 2–4"></div>
+      <div class="col-md-6"><label class="form-label" for="registration_deadline">Registration deadline</label>
+        <input class="form-control" type="date" id="registration_deadline" name="registration_deadline" value="{{ event.registration_deadline or '' }}"></div>
+      <div class="col-md-6"><label class="form-label" for="registration_link">Registration link</label>
+        <input class="form-control" type="url" id="registration_link" name="registration_link" value="{{ event.registration_link or '' }}" placeholder="https://forms.gle/…"></div>
+      <div class="col-12">
+        <label class="form-label" for="poster">Event poster <span class="text-muted">(PNG, JPG, WEBP, GIF · max 5 MB)</span></label>
+        <input class="form-control" type="file" id="poster" name="poster" accept=".png,.jpg,.jpeg,.webp,.gif,image/*">
+        <div class="poster-preview mt-3 {{ '' if event.poster else 'd-none' }}" id="posterPreview">
+          <img id="posterImg" alt="Poster preview" {% if event.poster %}src="{{ url_for('static', filename='uploads/' ~ event.poster) }}"{% endif %}>
+        </div>
+        {% if editing and event.poster %}
+        <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_poster" id="remove_poster"><label class="form-check-label" for="remove_poster">Remove current poster</label></div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2 justify-content-end mt-4">
+      <a class="btn btn-light border" href="{{ url_for('event_detail', event_id=event.id) if editing else url_for('organizer_dashboard') }}">Cancel</a>
+      <button class="btn btn-eh btn-lg" type="submit"><i class="bi bi-send-check"></i> {{ 'Save changes' if editing else 'Publish event' }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m %}
+{% block title %}Organizer dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><h1>Organizer dashboard</h1><p>Manage your announcements and track engagement.</p></div>
+    <a class="btn btn-eh" href="{{ url_for('event_new') }}"><i class="bi bi-plus-lg"></i> New event</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-card card-eh"><i class="bi bi-calendar-event"></i><b>{{ totals.events }}</b><span>Events</span></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card card-eh"><i class="bi bi-heart-fill"></i><b>{{ totals.likes }}</b><span>Total likes</span></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card card-eh"><i class="bi bi-eye-fill"></i><b>{{ totals.views }}</b><span>Total views</span></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card card-eh"><i class="bi bi-bookmark-fill"></i><b>{{ totals.saves }}</b><span>Times saved</span></div></div>
+  </div>
+
+  {% if events %}
+  <div class="card-eh p-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 eh-table">
+        <thead><tr><th>Event</th><th>Date</th><th>Status</th><th class="text-center">Likes</th><th class="text-center">Views</th><th class="text-center">Saves</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for e in events %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div class="tbl-thumb">{{ m.poster(e) }}</div>
+                <div class="lh-sm"><a class="fw-semibold text-decoration-none" href="{{ url_for('event_detail', event_id=e.id) }}">{{ e.title }}</a><br><small class="text-muted">{{ e.category_name }}</small></div>
+              </div>
+            </td>
+            <td class="text-nowrap">{{ e.event_date|short_date }}<br><small class="text-muted">{{ e.event_time|nice_time }}</small></td>
+            <td>
+              <form method="post" action="{{ url_for('event_status', event_id=e.id) }}" class="status-form">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <select name="status" class="form-select form-select-sm status-select status-{{ e.status }}" aria-label="Change status" onchange="this.form.submit()">
+                  {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if e.status == s }}>{{ s|capitalize }}</option>{% endfor %}
+                </select>
+              </form>
+            </td>
+            <td class="text-center">{{ e.like_count }}</td>
+            <td class="text-center">{{ e.views }}</td>
+            <td class="text-center">{{ e.save_count }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-light border" href="{{ url_for('event_detail', event_id=e.id) }}" title="View"><i class="bi bi-eye"></i></a>
+              <a class="btn btn-sm btn-light border" href="{{ url_for('event_edit', event_id=e.id) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+              <form method="post" action="{{ url_for('event_delete', event_id=e.id) }}" class="d-inline" data-confirm="Delete “{{ e.title }}” permanently? This cannot be undone.">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+    {{ m.empty_state('You have not published any events', 'Create your first announcement and reach students across campuses.', 'Create event', url_for('event_new')) }}
+  {% endif %}
+</div>
+{% endblock %}
